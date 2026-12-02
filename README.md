@@ -1,5 +1,7 @@
 # RC2040-ROMWBW code to allow ROMWBW to run on a PI PiPico Or PIPico2
 
+This version has been modified to put all the files in a folder on the SD-Card instead of the root. This allows both RC2040 and RC2040-ROMWBW to live on the same SD-Card. And all you need do is flash the version you want to try.
+
 ## ROMWBW
 Romwbw is a monitor and collection of Z80 programs and CPM/80 programs. ROMWBW allows a wide range of Z80 machines and peripherals to work with CPM80, Forth, Basic and other programs. 
 It is open source and available here https://github.com/wwarthen/RomWBW/tree/master 
@@ -21,7 +23,7 @@ more information about the process nd versions for RC2040, Pico, Pico2(2) and Ro
 ![Screenshot 2024-11-23 212939](https://github.com/user-attachments/assets/90fe8368-67ae-4220-b8b3-bf5141625553)
 
 ## Quick start
-Copy the files from the sd-card directory to an SD card (extracting the zip)
+Copy the romwbw directory from the sd-card directory to the root of an SD card (extracting the zip), so the files end up in /romwbw on the card
 flash the pico with the appropriate UF2 in the Binary folder of the repository. 
 
 

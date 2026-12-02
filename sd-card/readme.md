@@ -1,5 +1,7 @@
 For RomWBW to run you need an SD card with a few files.
 
+All of them live in a directory called `romwbw` in the root of the SD card (copy the `romwbw` folder from here). The firmware only reads files from `/romwbw`, and every file name and sub directory below is relative to it.
+
 ## RC2040.ini
 The rc2040.ini file is the key to telling the system what rom, disks and formats you are using. 
 It is structured as a classic ini file. 
@@ -8,7 +10,7 @@ RC2040.ini specifies the emulation options open the ini for more info
 
 An example to get you started is above. 
 
-Along with your rc2040ini file you will need in the root of the SD card 
+Along with your rc2040ini file you will need in the romwbw directory of the SD card 
 
 a CPMIDE.id file
 
@@ -31,7 +33,7 @@ See Compiling-custom-ROMWBW directory for more info on compiling img files for R
 
 ## .rom file
 This is the ROM for your system. This will automatically be loaded if the checksum of the rom in the Pico does not match the rom on the SD card. 
-If you need to force this to happen, delete the autocreated file RomCkSum from the SD card.
+If you need to force this to happen, delete the autocreated file RomCkSum from the romwbw directory on the SD card.
 There are thre rom files one for a Pico on a RC2040 kit - RCZ80_std_pico.rom
 one for a Pico on a RomWBW kit - RCZ80_std_picoFP.rom and
 one for a Pico2 on a RomWBW kit - RCZ80_std_pico2FP.rom

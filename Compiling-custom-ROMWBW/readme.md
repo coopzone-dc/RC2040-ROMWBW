@@ -4,7 +4,7 @@ run the ROMWBW build using the guide in readme in the root of the ROMWBW reposit
 After selecting RCZ80 it should give an option to use RCZ80_std_pico RCZ80_std_pico2 or RCZ80_std_picoFP, RCZ80_std_picoFP (for front panel support)
 and RCZ80_std_pico2FPLCD for the RomWBW-Bus
 
-Run the rest of the compile and copy the files RCZ80_std_pico.rom and RCZ80_std_pico.rom hd1k_combo.img from the BINARY directory  to the RC2040's SD card
+Run the rest of the compile and copy the files RCZ80_std_pico.rom and RCZ80_std_pico.rom hd1k_combo.img from the BINARY directory  to the romwbw directory on the RC2040's SD card
 
 Check the RC2040.ini and ensure the settings point to the new rom and img's
 

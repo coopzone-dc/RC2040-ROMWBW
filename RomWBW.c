@@ -233,6 +233,10 @@ static int charoutUSB=0;
 #define SD_PIN_SCK  18
 #define SD_PIN_MOSI 19
 
+//All files used from the SD card live in this directory (in the root of the card).
+//Every file name and sub directory used by the emulator is relative to it.
+#define SD_BASE_DIR "/romwbw"
+
 //PIO
 int PIOA=0;
 
@@ -2597,6 +2601,24 @@ void main(void)
         }
 	printf("SD INIT OK  \n\r");
         uart_puts(UART_ID, "SD INIT OK \n\r");
+
+        // Change into the base directory, all following paths are relative to it
+        fr = f_chdir(SD_BASE_DIR);
+        if (FR_OK != fr){
+            sleep_ms(3000); // wait for USB
+            gpio_put(DISKLED, 1); // SET LED PIN ON as a subtle hint.
+            printf("SD DIR %s NOT FOUND (%d)  \n\r", SD_BASE_DIR, (int)fr);
+            uart_puts(UART_ID, "SD DIR NOT FOUND\n\r");
+#ifdef WithDisplay
+            SSD1306_background_image(NoDisk);
+            SSD1306_sendBuffer();
+            DisplayDirty=0;
+#endif
+            sleep_ms(1000);
+            while(1){
+               flash_led(250);
+            }; //halt
+        }
         
 // inifile parse
 	dictionary * ini ;
