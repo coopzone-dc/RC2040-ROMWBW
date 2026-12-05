@@ -2,6 +2,7 @@
 
 This is one of four projects for the pico, RunCPM, RC2040 and Apple1 are the others, sof far. They all use the same PCB so you can switch between them by just uploading the .uf2 file for the one you want.
 
+The root SD-CARD refers to a folder called /romwbw/, this so all the four projects can keep there files on one SD-Card.
 
 ## ROMWBW
 Romwbw is a monitor and collection of Z80 programs and CPM/80 programs. ROMWBW allows a wide range of Z80 machines and peripherals to work with CPM80, Forth, Basic and other programs. 
