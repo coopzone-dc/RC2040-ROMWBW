@@ -1,6 +1,7 @@
 # RC2040-ROMWBW code to allow ROMWBW to run on a PI PiPico Or PIPico2
 
-This version has been modified to put all the files in a folder on the SD-Card instead of the root. This allows both RC2040 and RC2040-ROMWBW to live on the same SD-Card. And all you need do is flash the version you want to try.
+This is one of four projects for the pico, RunCPM, RC2040 and Apple1 are the others, sof far. They all use the same PCB so you can switch between them by just uploading the .uf2 file for the one you want.
+
 
 ## ROMWBW
 Romwbw is a monitor and collection of Z80 programs and CPM/80 programs. ROMWBW allows a wide range of Z80 machines and peripherals to work with CPM80, Forth, Basic and other programs. 
@@ -22,9 +23,15 @@ more information about the process nd versions for RC2040, Pico, Pico2(2) and Ro
 
 ![Screenshot 2024-11-23 212939](https://github.com/user-attachments/assets/90fe8368-67ae-4220-b8b3-bf5141625553)
 
+## Documentation
+- [User guide](docs/USER-GUIDE.md) - SD card layout, `rc2040.ini` options, console selection, buttons, memory banking, ports, sound, display, file transfer and troubleshooting
+- [Building](docs/BUILDING.md) - build options for the Pico and Pico 2
+
 ## Quick start
 Copy the romwbw directory from the sd-card directory to the root of an SD card (extracting the zip), so the files end up in /romwbw on the card
-flash the pico with the appropriate UF2 in the Binary folder of the repository. 
+Build the UF2 for your chip as described in [docs/BUILDING.md](docs/BUILDING.md) and flash the pico with it.
+
+**Note:** this version uses GPIO16 to GPIO19 for the SD card (SPI0: MISO 16, CS 17, SCK 18, MOSI 19) and reads all its files from the `/romwbw` directory on the card. The 8-bit port bits that used GPIO16 to GPIO19 have moved to GPIO2 to GPIO5. UF2 files built from earlier versions use different pins and the root of the card, so they are not compatible with this layout.
 
 
 ## Buttons
@@ -75,7 +82,7 @@ More information regarding the CPMIDE.id file can be found here https://github.c
 
 Pico-WBW PCB has a full RomWBW frontpanel with LEDS and Switches on port 0
 
-WBW kit works with both Pico and Pico2 (see separate uf2's in the root)
+WBW kit works with both Pico and Pico2 (build a separate uf2 for each, see [docs/BUILDING.md](docs/BUILDING.md))
 
 ## Ports 
 Port 0x00 is the 8 bit port, the in/out is shared with the switches/LEDs on the front panel. 

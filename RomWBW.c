@@ -237,6 +237,14 @@ static int charoutUSB=0;
 //Every file name and sub directory used by the emulator is relative to it.
 #define SD_BASE_DIR "/romwbw"
 
+//SPI clock for the SD card once it is initialised, in MHz. Set with cmake -DSD_CLK_FAST=<MHz>.
+//The library default is 50MHz, which is above the 25MHz normally allowed in SPI mode and can
+//give SD read errors (FatFs error 1).
+#ifndef SD_CLK_FAST_MHZ
+#define SD_CLK_FAST_MHZ 25
+#endif
+#define SD_CLK_FAST (SD_CLK_FAST_MHZ * MHZ)
+
 //PIO
 int PIOA=0;
 
@@ -2569,7 +2577,7 @@ void main(void)
         pico_fatfs_spi_config_t sdcfg = {
             spi0,                  // spi_inst
             CLK_SLOW_DEFAULT,      // clk_slow
-            CLK_FAST_DEFAULT,      // clk_fast
+            SD_CLK_FAST,           // clk_fast
             SD_PIN_MISO,           // pin_miso (SPI0 RX)
             SD_PIN_CS,             // pin_cs
             SD_PIN_SCK,            // pin_sck  (SPI0 SCK)
@@ -2865,14 +2873,14 @@ sprintf(RomTitle, "\n\r    ");PrintToSelected(RomTitle,0);
 			if (iscf==0){
                           FRESULT ide_fri=f_open(&fili, idepathi, FA_READ | FA_WRITE);
                           if (ide_fri != FR_OK) {
-                              printf("Error IDE ident file Open Fail %s ",idepathi);
+                              printf("Error IDE ident file Open Fail %s (FatFs error %d) ",idepathi,(int)ide_fri);
                               ide = 0;
                               if (trace & TRACE_IDE) printf( "IDE0 ident file Open fail");
                           }    
                         }
                         FRESULT ide_frd=f_open(&fild, idepath, FA_READ | FA_WRITE);
                         if ( ide_frd != FR_OK) {
-				printf("Error IDE Data Open Fail %s ",idepath);
+				printf("Error IDE Data Open Fail %s (FatFs error %d) ",idepath,(int)ide_frd);
 				ide = 0;
 				if (trace & TRACE_IDE) printf( "IDE0 Data Open fail");
 			}
@@ -2884,6 +2892,7 @@ sprintf(RomTitle, "\n\r    ");PrintToSelected(RomTitle,0);
 					
 			if(strlen(idepath1)>4){ 
                             FRESULT ide_frd=f_open(&fild1, idepath1, FA_READ | FA_WRITE);
+                            if (ide_frd != FR_OK) printf("Error IDE1 Data Open Fail %s (FatFs error %d) ",idepath1,(int)ide_frd);
                             if (ide_attach(ide0, 1, fili,fild1,iscf) == 0) {
                                 ide_reset_begin(ide0);
                                 printf( "IDE1 %s Open OK\n\r",idepath1);
