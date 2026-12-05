@@ -1,8 +1,5 @@
 # RC2040-ROMWBW code to allow ROMWBW to run on a PI PiPico Or PIPico2
 
-This is one of four projects for the pico, RunCPM, RC2040 and Apple1 are the others, sof far. They all use the same PCB so you can switch between them by just uploading the .uf2 file for the one you want.
-
-
 ## ROMWBW
 Romwbw is a monitor and collection of Z80 programs and CPM/80 programs. ROMWBW allows a wide range of Z80 machines and peripherals to work with CPM80, Forth, Basic and other programs. 
 It is open source and available here https://github.com/wwarthen/RomWBW/tree/master 
