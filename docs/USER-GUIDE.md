@@ -98,6 +98,9 @@ port = 1;
 serialtype = 1;
 inidesc="ROMWBW SIO CPM RP2040 ";
 
+[PORT]
+leds = 0x30;
+
 [SPEED]
 overclock = 250;
 ```
@@ -121,6 +124,7 @@ overclock = 250;
 | `DEBUG` | `trace` | 0 | Trace flags, see [Debugging](#14-debugging). |
 | `DEBUG` | `watch` | 0 | Memory address. When the Z80 reads this address, the registers are printed. 0 disables it. |
 | `PORT` | `pioa` | 0 | I/O port of the 8-bit port. A value of 256 or more switches the port off. |
+| `PORT` | `leds` | 0x30 | Output latch for four LEDs on GPIO2–GPIO5. Bits 0–3 drive GPIO2–GPIO5; upper bits are ignored. |
 | `PORT` | `spo256` | 0x28 | SP0256-AL2 data port. |
 | `PORT` | `spo256freq` | 0x2A | SP0256-AL2 frequency port. |
 | `PORT` | `cts256` | 0x2B | CTS256A-AL2 speech port. |
@@ -235,6 +239,7 @@ Ports are 8 bits wide. Reading a port that nothing uses returns `0x78`.
 | 0x29 | Beeper | Write a MIDI note (1 to 127). 0 or 128 and above silences it. |
 | 0x2A | SP0256 frequency | MIDI note (0 to 127) that sets the speech frequency. Default 91. |
 | 0x2B | CTS256A-AL2 speech | Text-to-speech. See [section 10](#10-sound-and-speech). |
+| 0x30 | LED output latch | Write bits 0–3 to drive GPIO2–GPIO5; reads return the latched low nibble. Configurable with `PORT:leds`. |
 | 0x40 to 0x47 | NeoPixels | See [section 11](#11-display-neopixels-and-the-8-bit-port). |
 | 0x78 to 0x7C | Memory page registers | See [section 6](#6-memory-and-banking). |
 | 0x80 to 0x87 | SIO/2 serial | Used when `serialtype = 1`. |
@@ -276,6 +281,8 @@ See the [SP0256-AL2 emulation notes](https://github.com/ExtremeElectronics/SP025
 
 The port is always initialised unless the ini sets `pioa` to 256 or more. Bit 0 is the first pin in the table in the [GPIO pin map](#13-gpio-pin-map). On the Pico-WBW PCB this port is the front panel with its LEDs and switches.
 
+**LED output latch (port 0x30 by default).** `OUT (0x30), value` latches the low four bits to GPIO2, GPIO3, GPIO4 and GPIO5, respectively; `IN A, (0x30)` reads back those four output bits. These pins overlap the 8-bit port on both supported pin maps. Writes through port `0x00` also update the LEDs, so the most recent write to either port determines their levels. A PIOA read restores the LED output levels after sampling the port pins. Change the latch port with `PORT:leds` if `0x30` conflicts with another configured device port.
+
 ## 12. Fast File Serial transfer (FFS)
 
 FFS lets a PC copy files to and from the CP/M disk image on the SD card without stopping the emulation. **It is only available on the Pico 2 (RP2350)**, because the CP/M tools need 64 KB of RAM that a Pico does not have spare. It is untested at the moment, and only the first 4 slices of IDE 0 are accessible.
@@ -295,7 +302,7 @@ GPIO numbers, not physical pin numbers.
 |---|---|
 | 0 | UART TX |
 | 1 | UART RX |
-| 2, 3, 4, 5 | 8-bit port bits (see below) |
+| 2, 3, 4, 5 | 8-bit port bits and LED latch outputs (see below) |
 | 6 | AUX LED |
 | 7 | RESET button |
 | 8 | AUX button |

@@ -248,6 +248,30 @@ static int charoutUSB=0;
 //PIO
 int PIOA=0;
 
+// Four-bit output latch for LEDs on GPIO2-5. Port 0x00 also reaches these pins
+// on the RCROMWBW map; writes through either port update the same physical outputs.
+uint8_t LEDLatchPort=0x30;
+volatile uint8_t LEDLatchData=0;
+static const uint8_t LEDLatchPins[4]={2,3,4,5};
+
+static void LEDLatch_apply(void){
+    for (uint8_t bit=0; bit<4; bit++){
+        gpio_set_dir(LEDLatchPins[bit],GPIO_OUT);
+        gpio_put(LEDLatchPins[bit],(LEDLatchData >> bit) & 1);
+    }
+}
+
+static void LEDLatch_init(void){
+    for (uint8_t bit=0; bit<4; bit++) gpio_init(LEDLatchPins[bit]);
+    LEDLatchData=0;
+    LEDLatch_apply();
+}
+
+static void LEDLatch_write(uint8_t val){
+    LEDLatchData=val & 0x0F;
+    LEDLatch_apply();
+}
+
 //GPIO16-19 are used by the SD card, so those port bits are moved to GPIO2-5
 #ifdef RCROMWBW
 uint8_t PIOAp[]={26,22,21,20,5,4,3,2};
@@ -1359,6 +1383,8 @@ static uint8_t PIOA_read(void){
 //       gpio_disable_pulls(PIOAp[a]);
        v=v << 1;
     }
+    // Restore the latched output levels on GPIO2-5 after sampling the shared pins.
+    LEDLatch_apply();
     //printf("PIOA %i\n",v);
     return r;
 
@@ -1373,6 +1399,15 @@ static void PIOA_write(uint8_t val){
     gpio_put(PIOAp[a],v & val); 
     v=v << 1;
   }
+  // In the RCROMWBW map, PIOA bits 7..4 map to GPIO2..5 respectively.
+#ifdef RCROMWBW
+  LEDLatchData = ((val >> 7) & 0x01) |
+                 ((val >> 5) & 0x02) |
+                 ((val >> 3) & 0x04) |
+                 ((val >> 1) & 0x08);
+#else
+  LEDLatchData = val & 0x0F;
+#endif
 
 }
 
@@ -1591,7 +1626,8 @@ static uint8_t io_read_2014(uint16_t addr)
 		return my_ide_read(addr & 7);
 	if (addr >= 0xA0 && addr <= 0xA7 && have_16x50)
 		return uart_read(&uart[0], addr & 7);
-	else if (addr == PIOA) return PIOA_read();	
+	else if (addr == PIOA) return PIOA_read();
+	else if (addr == LEDLatchPort) return LEDLatchData;
 	else if (addr == SPO256Port)  return SPO256DataReady;
 	else if (addr == SPO256FreqPort) return SPO256FreqPortData; 
 	else if (addr == CTS256Port)  return CTS256DataReady;
@@ -1633,7 +1669,8 @@ static void io_write_2014(uint16_t addr, uint8_t val, uint8_t known)
 		    pmr[ad]=val; //set page register
 		    if (trace & TRACE_BANK)  printf( "BkReg %02X[%02X]\n", ad,val);
 		}
-	else if (addr == PIOA)PIOA_write(val);	
+	else if (addr == PIOA)PIOA_write(val);
+	else if (addr == LEDLatchPort)LEDLatch_write(val);
 	else if (addr == SPO256Port){SPO256DataOut=val;SPO256DataReady=1;}
 	else if (addr == CTS256Port){
 	    if(val>128){
@@ -2685,6 +2722,7 @@ void main(void)
 
 	  // PORT
 	  PIOA = iniparser_getint(ini, "PORT:pioa",0 );
+	  LEDLatchPort = iniparser_getint(ini, "PORT:leds", LEDLatchPort);
 
 	  SPO256Port = iniparser_getint(ini, "PORT:spo256",SPO256Port );
 	  SPO256FreqPort = iniparser_getint(ini, "PORT:spo256freq",SPO256FreqPort );
@@ -2717,6 +2755,7 @@ void main(void)
         if(PIOA<256){
           PIOA_init();
         }
+        LEDLatch_init();
 
 
 //Get switches and select UART from switches
