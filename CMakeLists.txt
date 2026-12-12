@@ -20,7 +20,7 @@ string(APPEND CMAKE_EXE_LINKER_FLAGS "-Wl,--print-memory-usage")
 
   pico_sdk_init()
 
-  add_subdirectory(pico_fatfs-main)
+  add_subdirectory(lib/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico/src build_sd_fatfs)
 
   add_subdirectory(libz80)
   link_directories(libz80)
@@ -29,6 +29,7 @@ string(APPEND CMAKE_EXE_LINKER_FLAGS "-Wl,--print-memory-usage")
 
   add_executable(RomWBW
 	RomWBW.c 
+	 sd_hw_config.c
         ide.c 
         z80dis.c 
         acia.c
@@ -48,6 +49,10 @@ string(APPEND CMAKE_EXE_LINKER_FLAGS "-Wl,--print-memory-usage")
 
   )
 
+  # Preserve this project's FatFs options (including relative paths) while using
+  # the FatFs R0.15 source bundled with the SDIO/SPI driver.
+  target_include_directories(RomWBW BEFORE PRIVATE ${CMAKE_CURRENT_LIST_DIR}/fatfs_config)
+
   # neopixel
   pico_generate_pio_header(RomWBW  ${CMAKE_CURRENT_LIST_DIR}/ws2812.pio)
 
@@ -62,7 +67,7 @@ string(APPEND CMAKE_EXE_LINKER_FLAGS "-Wl,--print-memory-usage")
     hardware_irq
     hardware_flash
     hardware_spi
-    pico_fatfs	
+    no-OS-FatFS-SD-SDIO-SPI-RPi-Pico
     libz80
     display	
   )

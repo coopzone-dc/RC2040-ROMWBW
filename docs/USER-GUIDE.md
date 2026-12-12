@@ -327,7 +327,7 @@ GPIO numbers, not physical pin numbers.
 | `RCROMWBW` (default) | GPIO26 | GPIO22 | GPIO21 | GPIO20 | GPIO5 | GPIO4 | GPIO3 | GPIO2 |
 | Without `RCROMWBW` | GPIO2 | GPIO3 | GPIO4 | GPIO5 | GPIO20 | GPIO21 | GPIO26 | GPIO27 |
 
-The SD card uses SPI0. The pin numbers are `SD_PIN_*` in `RomWBW.c`. The 8-bit port pins are `PIOAp[]`.
+The SD card uses SPI0. Its pin configuration is in `sd_hw_config.c`. The 8-bit port pins are `PIOAp[]` in `RomWBW.c`.
 
 ## 14. Debugging
 

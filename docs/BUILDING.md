@@ -29,6 +29,7 @@ Use a separate build directory for each chip. CMake remembers `PICO_PLATFORM`, s
 ```shell
 cd RC2040-ROMWBW
 export PICO_SDK_PATH=/path/to/pico-sdk
+git submodule update --init --recursive
 ./makeboth.sh
 ```
 
@@ -38,6 +39,7 @@ export PICO_SDK_PATH=/path/to/pico-sdk
 
 ```shell
 cd RC2040-ROMWBW
+git submodule update --init --recursive
 
 # Raspberry Pi Pico (RP2040)
 mkdir Build2040 && cd Build2040
@@ -89,7 +91,7 @@ cmake -DPICO_SDK_PATH=$HOME/pico-sdk -DPICO_PLATFORM=rp2350 -DCMAKE_BUILD_TYPE=R
 | Stdio | USB enabled. UART stdio is commented out, so debug output goes to USB only. |
 | `PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE` | 1 (1200 baud reset to bootloader) |
 | `PICO_STDIO_USB_ENABLE_RESET_VIA_VENDOR_INTERFACE` | 0 |
-| Linked libraries | `pico_multicore`, `pico_stdlib`, `hardware_gpio`, `hardware_pwm`, `hardware_pio`, `hardware_dma`, `hardware_irq`, `hardware_flash`, `hardware_spi`, `pico_fatfs`, `libz80` and `display` |
+| Linked libraries | `pico_multicore`, `pico_stdlib`, `hardware_gpio`, `hardware_pwm`, `hardware_pio`, `hardware_dma`, `hardware_irq`, `hardware_flash`, `hardware_spi`, `no-OS-FatFS-SD-SDIO-SPI-RPi-Pico`, `libz80` and `display` |
 | Extra outputs | `.uf2`, `.bin`, `.hex`, map and disassembly (`pico_add_extra_outputs`) |
 
 ### Sub-projects
@@ -97,7 +99,7 @@ cmake -DPICO_SDK_PATH=$HOME/pico-sdk -DPICO_PLATFORM=rp2350 -DCMAKE_BUILD_TYPE=R
 | Directory | Library | Notes |
 |---|---|---|
 | `libz80` | Z80 core | Compiled with `-Os`. Its hot code is placed in RAM (see section 6). |
-| `pico_fatfs-main` | FatFS plus SD card driver (`tf_card`) | FatFS settings are in `pico_fatfs-main/fatfs/conf/ffconf.h`. Relative paths (`FF_FS_RPATH`) are enabled, which the SD directory feature relies on. |
+| `lib/no-OS-FatFS-SD-SDIO-SPI-RPi-Pico` | FatFS plus SPI/SDIO drivers | This project uses SPI0 on GPIO16–19. FatFS settings are preserved in `fatfs_config/ffconf.h`, including relative paths (`FF_FS_RPATH`) used by the SD directory feature. |
 | `display` | SSD1306 OLED driver | Always built and linked, even without `WithDisplay`. It pulls in `hardware_i2c`. Its `CMakeLists.txt` sets `PICO_BOARD pico_w`, but that only applies inside that folder and does not change the board for the main build. |
 
 ## 5. Source-level switches (edited at the top of `RomWBW.c`)
@@ -111,7 +113,7 @@ These are edited in the source. They are not passed to CMake.
 | `FFS_ENABLE` | defined automatically on RP2350 only | Fast File Serial transfer from the AUX button. It needs the extra RAM of the Pico 2. |
 | `DevBoard` | not defined | Sound pins become GPIO20 and GPIO21 instead of GPIO15 and GPIO14. Define it in the source or with `-DDevBoard`. |
 | `SD_BASE_DIR` | `"/romwbw"` | Directory on the SD card that every file is read from and written to. |
-| `SD_PIN_MISO`, `SD_PIN_CS`, `SD_PIN_SCK`, `SD_PIN_MOSI` | 16, 17, 18, 19 | SD card pins on SPI0. MISO, SCK and MOSI must be valid SPI0 pins. CS can be any GPIO. |
+| SD card wiring | MISO 16, CS 17, SCK 18, MOSI 19 | Defined in `sd_hw_config.c`; SPI0 native pins. |
 | `PIOAp[]` | depends on `RCROMWBW` | GPIO pins for the 8-bit port, bit 0 first. |
 | `FLASH_TARGET_OFFSET` | 1 MB | Where the ROM image is stored in flash. |
 | `NUM_PIXELS`, `RGBW` | 128, 0 | NeoPixel maximum count, and RGBW (1) or RGB (0) LEDs. |

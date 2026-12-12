@@ -42,7 +42,7 @@
 
 //sd card reader
 #include "ff.h"
-#include "tf_card.h"
+#include "sd_card.h"
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -227,23 +227,14 @@ static char charbufferUSB[INBUFFERSIZE];
 static int charinUSB=0;
 static int charoutUSB=0;
 
-//SD Card (pico_fatfs, SPI0) - GPIO numbers, not pin numbers
-#define SD_PIN_MISO 16
-#define SD_PIN_CS   17
-#define SD_PIN_SCK  18
-#define SD_PIN_MOSI 19
-
 //All files used from the SD card live in this directory (in the root of the card).
 //Every file name and sub directory used by the emulator is relative to it.
 #define SD_BASE_DIR "/romwbw"
 
-//SPI clock for the SD card once it is initialised, in MHz. Set with cmake -DSD_CLK_FAST=<MHz>.
-//The library default is 50MHz, which is above the 25MHz normally allowed in SPI mode and can
-//give SD read errors (FatFs error 1).
+//SPI clock for the SD card after initialisation, in MHz. Set with cmake -DSD_CLK_FAST=<MHz>.
 #ifndef SD_CLK_FAST_MHZ
 #define SD_CLK_FAST_MHZ 25
 #endif
-#define SD_CLK_FAST (SD_CLK_FAST_MHZ * MHZ)
 
 //PIO
 int PIOA=0;
@@ -2610,21 +2601,8 @@ void main(void)
         uart_puts(UART_ID,RomTitle);
 
 // mount SD Card
-        // SD card pins: must be set before f_mount()
-        pico_fatfs_spi_config_t sdcfg = {
-            spi0,                  // spi_inst
-            CLK_SLOW_DEFAULT,      // clk_slow
-            SD_CLK_FAST,           // clk_fast
-            SD_PIN_MISO,           // pin_miso (SPI0 RX)
-            SD_PIN_CS,             // pin_cs
-            SD_PIN_SCK,            // pin_sck  (SPI0 SCK)
-            SD_PIN_MOSI,           // pin_mosi (SPI0 TX)
-            true                   // pullup
-        };
-        if (!pico_fatfs_set_config(&sdcfg)) {
-            printf("SD pins not valid for SPI0, using PIO SPI\n\r");
-        }
-
+        // The SD card SPI wiring is defined in sd_hw_config.c. f_mount() initializes
+        // the static driver configuration on its first disk access.
         FATFS fs;
         FRESULT fr = f_mount(&fs, "", 1);
         
