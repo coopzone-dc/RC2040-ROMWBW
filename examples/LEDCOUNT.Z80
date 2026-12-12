@@ -1,5 +1,5 @@
-; LEDCOUNT.ASM - CP/M program to count on the RC2040 LED latch.
-; Assemble with: z80asm -o LEDCOUNT.COM LEDCOUNT.ASM
+; LEDCOUNT.Z80 - CP/M program to count on the RC2040 LED latch.
+; Assemble with: z80asm -o LEDCOUNT.COM LEDCOUNT.Z80
 
 LED_PORT        EQU     30h
 HBIOS_CALL      EQU     0FFF0h
