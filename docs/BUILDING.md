@@ -130,7 +130,7 @@ All GPIO assignments are listed in the [user guide](USER-GUIDE.md#13-gpio-pin-ma
 
 ## 6. Performance and memory notes
 
-- The system clock is set to 250 MHz at start-up. `SPEED:overclock` in `rc2040.ini` can set a different value.
+- The firmware starts at 125 MHz while it reads `rc2040.ini`, then applies `SPEED:core_voltage` before switching to `SPEED:overclock` (250 MHz and 1.20 V in the sample configuration).
 - The Z80 core (`libz80`) is compiled with `-Os`. Its main opcode handlers, helper functions and execute loop, plus the memory read/write callbacks in `RomWBW.c`, are placed in RAM instead of flash. They are marked with `Z80_FAST` and `__not_in_flash_func`.
 - The main opcode table is also kept in RAM.
 - The instruction trace hook is only attached while `TRACE_CPU` tracing is on.

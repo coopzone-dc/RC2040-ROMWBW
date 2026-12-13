@@ -61,6 +61,7 @@ string(APPEND CMAKE_EXE_LINKER_FLAGS "-Wl,--print-memory-usage")
     pico_multicore
     hardware_gpio 
     hardware_pwm
+    hardware_vreg
     pico_stdlib
     hardware_pio 
     hardware_dma 
