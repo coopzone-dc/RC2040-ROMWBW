@@ -103,6 +103,7 @@ leds = 0x30;
 
 [SPEED]
 overclock = 250;
+core_voltage = 1.20;
 ```
 
 ### Option reference
@@ -120,7 +121,8 @@ overclock = 250;
 | `CONSOLE` | `port` | see note | 0 = UART, 1 = USB. **The switch overrides this**, see [Console and serial ports](#4-console-and-serial-ports). |
 | `EMULATION` | `serialtype` | 0 | 0 = ACIA (6850), 1 = SIO/2. The sample uses 1. |
 | `EMULATION` | `inidesc` | `Default ini` | Text printed at start-up so you can tell which ini is loaded. |
-| `SPEED` | `overclock` | 0 | Clock in MHz. 0 leaves the start-up clock (250 MHz) unchanged. |
+| `SPEED` | `overclock` | 250 | Target system clock in MHz. 0 uses the 250 MHz default. |
+| `SPEED` | `core_voltage` | 1.20 | Core regulator voltage in volts. Supported RP2040-compatible values are 0.85–1.30 V in 0.05 V steps. |
 | `DEBUG` | `trace` | 0 | Trace flags, see [Debugging](#14-debugging). |
 | `DEBUG` | `watch` | 0 | Memory address. When the Z80 reads this address, the registers are printed. 0 disables it. |
 | `PORT` | `pioa` | 0 | I/O port of the 8-bit port. A value of 256 or more switches the port off. |

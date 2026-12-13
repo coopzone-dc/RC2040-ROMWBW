@@ -35,6 +35,7 @@
 #include "pico/multicore.h"
 #include "hardware/flash.h" //AR-gh!
 #include "hardware/clocks.h"
+#include "hardware/vreg.h"
 
 //iniparcer
 #include "dictionary.h"
@@ -2556,6 +2557,26 @@ uint32_t looptest=0;
 
 
 
+static bool set_core_voltage_mv(int millivolts)
+{
+    enum vreg_voltage voltage;
+    switch (millivolts) {
+        case 850:  voltage = VREG_VOLTAGE_0_85; break;
+        case 900:  voltage = VREG_VOLTAGE_0_90; break;
+        case 950:  voltage = VREG_VOLTAGE_0_95; break;
+        case 1000: voltage = VREG_VOLTAGE_1_00; break;
+        case 1050: voltage = VREG_VOLTAGE_1_05; break;
+        case 1100: voltage = VREG_VOLTAGE_1_10; break;
+        case 1150: voltage = VREG_VOLTAGE_1_15; break;
+        case 1200: voltage = VREG_VOLTAGE_1_20; break;
+        case 1250: voltage = VREG_VOLTAGE_1_25; break;
+        case 1300: voltage = VREG_VOLTAGE_1_30; break;
+        default: return false;
+    }
+    vreg_set_voltage(voltage);
+    return true;
+}
+
 void main(void)
 {
 	static struct timespec tc;
@@ -2575,12 +2596,14 @@ void main(void)
         char temp[250];
 	
 	int SerialType =0; //ACIA=0 SIO=1
+	int overclock = 250;
+	int core_voltage_mv = 1200;
 
         char RomTitle[200];
 
         
-//over clock done in ini parcer now
-        set_sys_clock_khz(250000, true);
+// Start at the normal clock; apply voltage before the configured overclock.
+        set_sys_clock_khz(125000, true);
 
 #define INDEV_ACIA	1
 #define INDEV_SIO	2
@@ -2671,7 +2694,6 @@ void main(void)
         const char  *   s ;
         const char * inidesc;
                 
-        int overclock;
         int jpc;
         int iscf=0;
 
@@ -2734,13 +2756,11 @@ void main(void)
           DisplayDataPort= iniparser_getint(ini,"PORT:DisplayData",DisplayDataPort);
 #endif
 
-          // Overclock
-	  overclock = iniparser_getint(ini, "SPEED:overclock",0 );
-	  if (overclock>0){
-	        sprintf(temp,"Overclock to %i000\n\r",overclock,1);
-	        PrintToSelected(temp,1);
-	  	set_sys_clock_khz(overclock*1000, true);
-          }
+          // Clock and core voltage are applied after configuration is loaded.
+          int configured_clock = iniparser_getint(ini, "SPEED:overclock",0);
+          if (configured_clock > 0) overclock = configured_clock;
+          double configured_voltage = iniparser_getdouble(ini, "SPEED:core_voltage",1.20);
+          core_voltage_mv = (int)(configured_voltage * 1000.0 + 0.5);
 
 	  //iniparser_freedict(ini); // cant free, settings are pointed to dictionary.
 
@@ -2766,6 +2786,16 @@ void main(void)
             printf("SD INIT OK \n\r",1);
         }
         
+        if (!set_core_voltage_mv(core_voltage_mv)) {
+            printf("Invalid SPEED:core_voltage (%d mV); using 1200 mV\n", core_voltage_mv);
+            core_voltage_mv = 1200;
+            set_core_voltage_mv(core_voltage_mv);
+        }
+        sleep_ms(10); // Allow the core regulator to settle before raising the clock.
+        printf("Core voltage %d.%02d V; system clock %d MHz\n",
+               core_voltage_mv / 1000, (core_voltage_mv % 1000) / 10, overclock);
+        set_sys_clock_khz(overclock * 1000, true);
+
         flash_led(200);
         if (UseUsb==1){
             PrintToSelected("\rWaiting for USB to connect\n\r",1);
