@@ -1,7 +1,8 @@
 #!/bin/bash
 
 # set to the pick SDK path
-export PICO_SDK_PATH=/home/pico-sdk
+
+echo $PICO_SDK_PATH
 
 mkdir Build2040
 cd Build2040
