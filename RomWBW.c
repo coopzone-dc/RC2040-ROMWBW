@@ -228,6 +228,13 @@ static char charbufferUSB[INBUFFERSIZE];
 static int charinUSB=0;
 static int charoutUSB=0;
 
+/* Batch USB CDC output, but keep interactive output latency short. */
+#define USB_TX_BUFFER_SIZE 64
+#define USB_TX_FLUSH_US 1000
+static char usb_tx_buffer[USB_TX_BUFFER_SIZE];
+static uint8_t usb_tx_count=0;
+static uint32_t usb_tx_started_us=0;
+
 //All files used from the SD card live in this directory (in the root of the card).
 //Every file name and sub directory used by the emulator is relative to it.
 #define SD_BASE_DIR "/romwbw"
@@ -584,16 +591,33 @@ static void z80_trace(unsigned unused){
 // experimental usb char in circular buffer
 
 int intUSBcharwaiting(){
-// no interrupt or waiting check so use unblocking getchar, adds to buff if avai
-    int c = getchar_timeout_us(0);
-      if(c>=0){ // fix for SDK2 by djrose80
-        charbufferUSB[charinUSB]=(char)c;
-        charinUSB++;
-        if (charinUSB==INBUFFERSIZE){
-            charinUSB=0;
-        }
+    int c;
+    /* Drain bytes already delivered by USB CDC instead of taking only one
+       byte per emulator polling pass. Leave unread bytes in the CDC queue if
+       the software ring buffer is full. */
+    while (1) {
+        int next = charinUSB + 1;
+        if (next == INBUFFERSIZE) next = 0;
+        if (next == charoutUSB) break;
+        c = getchar_timeout_us(0);
+        if (c < 0) break;
+        charbufferUSB[charinUSB] = (char)c;
+        charinUSB = next;
     }
     return charinUSB!=charoutUSB;
+}
+
+static void usb_serial_flush(void){
+    if (usb_tx_count == 0) return;
+    stdio_put_string(usb_tx_buffer, usb_tx_count, false, true);
+    stdio_flush();
+    usb_tx_count = 0;
+}
+
+static void usb_serial_flush_if_due(void){
+    if (usb_tx_count != 0 &&
+        (uint32_t)(time_us_32() - usb_tx_started_us) >= USB_TX_FLUSH_US)
+        usb_serial_flush();
 }
 
 
@@ -712,8 +736,12 @@ void out_char(char * val,uint8_t s_port){
         //out via UART
         uart_write_blocking(UART_ID,val,1);
     }else{
-       //out via USB serial
-        putchar(*val);
+        /* Batch USB writes. Newlines, a full chunk, or the short timeout
+           below make output visible promptly during interactive use. */
+        if (usb_tx_count == 0) usb_tx_started_us = time_us_32();
+        usb_tx_buffer[usb_tx_count++] = *val;
+        if (*val == '\n' || usb_tx_count == USB_TX_BUFFER_SIZE)
+            usb_serial_flush();
     }
     //speak output  
     if(CTS_out==1){
@@ -3024,10 +3052,11 @@ sprintf(RomTitle, "\n\r    ");PrintToSelected(RomTitle,0);
 		    if (acia) acia_timer(acia);
 		    if (sio2) sio2_timer();
 		    if (have_16x50) uart_event(&uart[0]);
+		    /* Poll USB alongside the serial-device timers, rather than after
+		       the entire CPU burst, and check for low-latency TX flushes. */
+		    intUSBcharwaiting();
+		    usb_serial_flush_if_due();
 		}
-		
-		//fake USB char in interrupts
-		intUSBcharwaiting();
 		
 		if (int_recalc) {
 			/* If there is no pending Z80 vector IRQ but we think
