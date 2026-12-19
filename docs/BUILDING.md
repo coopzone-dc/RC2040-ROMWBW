@@ -74,7 +74,7 @@ Because the firmware sets `PICO_STDIO_USB_ENABLE_RESET_VIA_BAUD_RATE=1`, opening
 | `-DPICO_SDK_PATH` | path | Alternative to the `PICO_SDK_PATH` environment variable. |
 | `-DPICO_SDK_FETCH_FROM_GIT=ON` | on/off | Downloads the SDK during configuration if no path is set. `PICO_SDK_FETCH_FROM_GIT_PATH` chooses where it is put. |
 | `-DPICO_BOARD` | e.g. `pico`, `pico2` | Optional. The default board is `pico`. |
-| `-DSD_CLK_FAST` | whole number of MHz, default `25` | SPI clock for the SD card after initialisation. The library default is 50 MHz, which is above the normal SPI limit. Lower it (for example `-DSD_CLK_FAST=12`) if you see SD read errors. |
+| `-DSD_CLK_FAST` | whole number of MHz, default `25` | Build-time fallback SD SPI clock used to mount the card and when `SPEED:sd_clock` is absent from `rc2040.ini`. Set `SPEED:sd_clock` at runtime to choose the normal data-transfer rate without rebuilding. |
 
 Example with everything explicit:
 

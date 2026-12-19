@@ -104,6 +104,7 @@ leds = 0x30;
 [SPEED]
 overclock = 250;
 core_voltage = 1.20;
+sd_clock = 25;
 ```
 
 ### Option reference
@@ -123,6 +124,7 @@ core_voltage = 1.20;
 | `EMULATION` | `inidesc` | `Default ini` | Text printed at start-up so you can tell which ini is loaded. |
 | `SPEED` | `overclock` | 250 | Target system clock in MHz. 0 uses the 250 MHz default. |
 | `SPEED` | `core_voltage` | 1.20 | Core regulator voltage in volts. Supported RP2040-compatible values are 0.85–1.30 V in 0.05 V steps. |
+| `SPEED` | `sd_clock` | build default (25 MHz) | SD card SPI clock in MHz, from 1 to 50. Applied after the config file is read; the card first mounts at the build default. Lower it if you see SD read errors. |
 | `DEBUG` | `trace` | 0 | Trace flags, see [Debugging](#14-debugging). |
 | `DEBUG` | `watch` | 0 | Memory address. When the Z80 reads this address, the registers are printed. 0 disables it. |
 | `PORT` | `pioa` | 0 | I/O port of the 8-bit port. A value of 256 or more switches the port off. |
@@ -364,7 +366,7 @@ Debug messages go to the USB serial port even when the UART is the console.
 | Nothing on the terminal | The console switch (GPIO13, or GPIO11 with the display) decides USB or UART, not the ini. Check the switch position and the terminal port. |
 | ROM does not start or looks wrong | Check `romsize` is `0x80000`, that the ROM matches the chip (Pico or Pico 2) and PCB, then delete `RomCkSum` to force a reload. |
 | ROM reloads at every start | The checksum in `RomCkSum` or the first 1 KB of the ROM file does not match the flash after each load. Possible causes are a read-only card or a `romsize` that does not match the ROM file. |
-| `Error IDE ident file Open Fail` or `Error IDE Data Open Fail` | The message ends with a FatFs error number. 4 or 5: the `.id` or `.img` name in the ini is wrong, or the file is not in `/romwbw`. 7 or 10: access denied or write-protected card. 1: an SD card read error, try a lower SD clock (build with `-DSD_CLK_FAST=12`), check the SD wiring, or try another card. |
+| `Error IDE ident file Open Fail` or `Error IDE Data Open Fail` | The message ends with a FatFs error number. 4 or 5: the `.id` or `.img` name in the ini is wrong, or the file is not in `/romwbw`. 7 or 10: access denied or write-protected card. 1: an SD card read error, try a lower `SPEED:sd_clock` in `rc2040.ini` (for example `sd_clock = 12;`), check the SD wiring, or try another card. |
 | Disks show as corrupt | The `.id` file, `diskdefs` and images are not all the same format (512 or 1K), or two 1K images were loaded. |
 | Pressing AUX says `Sorry FFS not compiled in` | FFS is only built for the Pico 2. |
 | `Ram bank read fail` | RomWBW is using more RAM banks than the build has. Use the ROM built for your chip. |

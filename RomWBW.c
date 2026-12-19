@@ -44,6 +44,7 @@
 //sd card reader
 #include "ff.h"
 #include "sd_card.h"
+#include "sd_hw_config.h"
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -239,7 +240,7 @@ static uint32_t usb_tx_started_us=0;
 //Every file name and sub directory used by the emulator is relative to it.
 #define SD_BASE_DIR "/romwbw"
 
-//SPI clock for the SD card after initialisation, in MHz. Set with cmake -DSD_CLK_FAST=<MHz>.
+//Build-time fallback SD clock in MHz. Runtime override is SPEED:sd_clock in rc2040.ini.
 #ifndef SD_CLK_FAST_MHZ
 #define SD_CLK_FAST_MHZ 25
 #endif
@@ -2767,6 +2768,19 @@ void main(void)
           if (configured_clock > 0) overclock = configured_clock;
           double configured_voltage = iniparser_getdouble(ini, "SPEED:core_voltage",1.20);
           core_voltage_mv = (int)(configured_voltage * 1000.0 + 0.5);
+
+          /* f_mount() runs before rc2040.ini can be read, so apply the
+             runtime SD clock now that the configuration is available. */
+          int sd_clock_mhz = iniparser_getint(ini, "SPEED:sd_clock", SD_CLK_FAST_MHZ);
+          if (sd_clock_mhz < 1 || sd_clock_mhz > 50) {
+              sprintf(temp, "Invalid SD clock %d MHz; keeping build default\n\r", sd_clock_mhz);
+              PrintToSelected(temp, 1);
+          } else {
+              uint32_t actual_sd_clock = sd_set_clock_mhz((uint32_t)sd_clock_mhz);
+              sprintf(temp, "SD SPI clock %d MHz (actual %lu Hz)\n\r",
+                      sd_clock_mhz, (unsigned long)actual_sd_clock);
+              PrintToSelected(temp, 1);
+          }
 
 	  //iniparser_freedict(ini); // cant free, settings are pointed to dictionary.
 
